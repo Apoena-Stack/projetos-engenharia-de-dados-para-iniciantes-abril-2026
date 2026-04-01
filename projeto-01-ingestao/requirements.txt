@@ -1,0 +1,12 @@
+# dlt core + filesystem destination
+dlt[filesystem]==1.4.1
+
+# Serialização Parquet
+pyarrow==15.0.2
+
+# HTTP client (usado no source)
+requests==2.32.3
+
+# S3-compatible (MinIO via boto3)
+s3fs==2024.6.1
+boto3==1.34.144
