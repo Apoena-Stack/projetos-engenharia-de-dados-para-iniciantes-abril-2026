@@ -19,7 +19,8 @@ currency-ingestion/
 ├── .env                        # segredos reais (gitignored)
 ├── .env.example                # template
 ├── .gitignore
-├── requirements.txt
+├── pyproject.toml              # dependências gerenciadas com uv
+├── uv.lock                     # lockfile gerado pelo uv (não editar manualmente)
 ├── dags/
 │   └── currency_ingestion_dag.py   # DAG horária
 └── ingestion/
@@ -40,6 +41,7 @@ cp .env.example .env
 ### 2. Subir o ambiente
 
 ```bash
+docker compose build             # constrói a imagem com as dependências (rodar uma vez)
 docker compose up airflow-init   # primeiro start: inicializa DB e usuário
 docker compose up -d             # sobe tudo em background
 ```

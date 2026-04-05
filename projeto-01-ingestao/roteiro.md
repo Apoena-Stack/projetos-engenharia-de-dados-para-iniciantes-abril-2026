@@ -62,7 +62,8 @@ projeto-01-ingestao/
 ├── docker-compose.yml       # MinIO + Airflow + Postgres — tudo local
 ├── .env                     # credenciais (nunca vai pro git)
 ├── .env.example             # template para os alunos
-├── requirements.txt         # dlt, pyarrow, requests, boto3, s3fs
+├── pyproject.toml           # dependências gerenciadas com uv
+├── uv.lock                  # lockfile gerado pelo uv (não editar manualmente)
 ├── ingestion/
 │   ├── source.py            # ← Bloco 1 e 2: API + dlt resource
 │   └── pipeline.py          # ← Bloco 2 e 3: dlt pipeline + MinIO
@@ -77,6 +78,7 @@ cd projeto-01-ingestao
 cp .env.example .env
 # editar .env com a API key e credenciais MinIO
 
+docker compose build             # constrói a imagem com as dependências (rodar uma vez)
 docker compose up airflow-init   # inicializa DB do Airflow + cria usuário admin
 docker compose up -d             # sobe tudo em background
 ```

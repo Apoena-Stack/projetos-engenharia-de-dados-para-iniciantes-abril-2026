@@ -59,8 +59,7 @@ def run_pipeline() -> dict:
     """
     pipeline = build_pipeline()
 
-    api_key = os.environ["SOURCES__FREECURRENCY__API_KEY"]
-    source = freecurrency_source(api_key=api_key)
+    source = freecurrency_source()
 
     logger.info("Iniciando ingestão FreeCurrency → MinIO")
     load_info = pipeline.run(

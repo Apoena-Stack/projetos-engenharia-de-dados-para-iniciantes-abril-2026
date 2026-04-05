@@ -13,8 +13,9 @@ from typing import Iterator
 
 BASE_URL = "https://api.freecurrencyapi.com/v1"
 
-# Moedas alvo — ajuste conforme necessidade
-DEFAULT_CURRENCIES = "EUR,GBP,JPY,USD,ARS,CLP,COP,MXN,CAD,AUD"
+# Moedas alvo disponíveis no plano gratuito da FreeCurrency API
+# ARS, CLP e COP não estão disponíveis no plano free
+DEFAULT_CURRENCIES = "EUR,GBP,JPY,USD,MXN,CAD,AUD"
 
 
 @dlt.source(name="freecurrency")
@@ -56,6 +57,7 @@ def latest_rates(
             "currencies": currencies,
         },
         timeout=30,
+        verify=False,  # desabilita verificação SSL (certificado corporativo PicPay)
     )
     response.raise_for_status()
 
