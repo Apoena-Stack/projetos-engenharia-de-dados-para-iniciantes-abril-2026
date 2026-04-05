@@ -19,6 +19,9 @@ airflow.cfg
 # dlt state local
 .dlt/pipeline_state/
 
+# dados gerados no modo local (LOCAL=true)
+data/
+
 # OS
 .DS_Store
 Thumbs.db
