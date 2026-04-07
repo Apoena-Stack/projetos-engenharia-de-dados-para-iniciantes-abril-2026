@@ -17,6 +17,10 @@ dependencies = [
     # Necessário para o dlt — pkg_resources não vem mais por padrão em ambientes uv
     # Fixado em < 71 pois a partir dessa versão pkg_resources foi separado do pacote
     "setuptools<71",
+    # Carrega variáveis do .env automaticamente (usado nos scripts locais)
+    "python-dotenv>=1.0.0",
+    # Necessário para converter tabelas PyArrow em DataFrame
+    "pandas>=2.0.0",
 ]
 
 [dependency-groups]

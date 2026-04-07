@@ -42,7 +42,7 @@ x-airflow-common: &airflow-common
   volumes:
     - ./dags:/opt/airflow/dags           # suas DAGs
     - ./ingestion:/opt/airflow/ingestion # código de ingestão
-    - ./logs:/opt/airflow/logs           # logs gerados pelo Airflow
+    - airflow_logs:/opt/airflow/logs     # logs gerados pelo Airflow
 
   # Só sobe após o PostgreSQL estar saudável
   depends_on:
@@ -130,13 +130,7 @@ services:
     command: >
       bash -c "
         airflow db migrate &&
-        airflow users create
-          --username admin
-          --firstname Admin
-          --lastname User
-          --role Admin
-          --email admin@example.com
-          --password admin
+        airflow users create --username admin --firstname Admin --lastname User --role Admin --email admin@example.com --password admin
       "
 
 
@@ -179,5 +173,6 @@ services:
 # Dados que sobrevivem mesmo quando os containers são parados ou removidos.
 # ─────────────────────────────────────────────────────────────────────────────
 volumes:
-  postgres_data:  # metadados do Airflow
-  minio_data:     # arquivos salvos no MinIO
+  postgres_data:   # metadados do Airflow
+  minio_data:      # arquivos salvos no MinIO
+  airflow_logs:    # logs do Airflow (volume gerenciado pelo Docker para evitar problemas de permissão)

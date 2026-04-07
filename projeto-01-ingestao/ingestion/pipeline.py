@@ -75,13 +75,13 @@ def run_pipeline() -> dict:
 
     logger.info(
         "Ingestão concluída. load_id=%s | load_packages=%d",
-        load_info.load_id,
+        load_info.loads_ids[0] if load_info.loads_ids else None,
         len(load_info.load_packages),
     )
 
     return {
         "pipeline_name": pipeline.pipeline_name,
-        "load_id": load_info.load_id,
+        "load_id": load_info.loads_ids[0] if load_info.loads_ids else None,
         "rows_loaded": rows_loaded,
     }
 
