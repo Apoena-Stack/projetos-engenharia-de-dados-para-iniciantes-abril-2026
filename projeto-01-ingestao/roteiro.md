@@ -652,11 +652,3 @@ PRÓXIMOS PASSOS NATURAIS:
 | MinIO Python SDK | `min.io/docs/minio/linux/developers/python` |
 
 ---
-
-## Dicas de Condução
-
-- **Construir o código ao vivo** — não mostrar o arquivo final de cara. Começar do zero em cada bloco e só revelar o arquivo do projeto no final para comparar
-- **O `.env` é o ponto de atrito mais comum** — dedicar 2 minutos extras para garantir que todos conseguiram preencher antes de subir o docker-compose
-- **Deixar o terminal do MinIO e do Airflow abertos em abas** — toda vez que rodar algo, abrir e mostrar o efeito visualmente
-- **Erros de import no Airflow são os mais frequentes** — se acontecer ao vivo, é uma ótima oportunidade para explicar `PYTHONPATH` e por que o import fica dentro da task
-- **Checkpoint obrigatório antes de cada bloco:** "conseguiram rodar? o que apareceu?"
