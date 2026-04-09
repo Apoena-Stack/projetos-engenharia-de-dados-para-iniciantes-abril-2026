@@ -4,6 +4,10 @@
 # MAGIC
 # MAGIC **Responsabilidade:** Ler o CSV bruto e persistir como Delta Lake sem transformações.
 # MAGIC Adiciona metadados de ingestão (`_ingestion_at`, `_source_file`).
+# MAGIC
+# MAGIC > ⚠️ **Atenção ao parsing:** `review_comment_title` e `review_comment_message` são texto
+# MAGIC > livre — contêm vírgulas, aspas e quebras de linha. Opções especiais de leitura são
+# MAGIC > necessárias para evitar vazamento de conteúdo entre colunas.
 
 # COMMAND ----------
 
@@ -26,6 +30,12 @@ df = (
     .option("header", "true")
     .option("inferSchema", "true")
     .option("encoding", "UTF-8")
+    # Campos de texto livre (review_comment_title, review_comment_message)
+    # contêm vírgulas, aspas e quebras de linha — opções abaixo evitam
+    # vazamento de conteúdo entre colunas.
+    .option("multiLine", "true")   # lida com \n dentro de campos
+    .option("quote", '"')          # delimitador de campo textual
+    .option("escape", '"')         # escapa aspas internas ("" → ")
     .csv(csv_path)
 )
 
