@@ -35,20 +35,20 @@ df = (
     .withColumn("_source_file",  F.lit(OLIST_SOURCES[TABLE]))
 )
 
-print("Schema inferido:")
+print(f"Schema inferido:")
 df.printSchema()
 
 # COMMAND ----------
 
-output_path = f"{BRONZE_PATH}/{TABLE}"
+output_path = f"{BRONZE_PATH}/olist/{TABLE}"
 
 (
     df.write
     .format("delta")
     .mode("overwrite")
     .option("overwriteSchema", "true")
-    .save(output_path)
+    .saveAsTable(f"{BRONZE_CATALOG}.{OLIST_SCHEMA}.{TABLE}")
 )
 
-count = spark.read.format("delta").load(output_path).count()
+count = spark.read.table(f"{BRONZE_CATALOG}.{OLIST_SCHEMA}.{TABLE}").count()
 print(f"✅ Bronze '{TABLE}' salvo em {output_path} — {count:,} linhas")
