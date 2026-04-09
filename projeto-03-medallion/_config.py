@@ -28,6 +28,12 @@ BRONZE_PATH = f"{BASE_PATH}/bronze"
 SILVER_PATH = f"{BASE_PATH}/silver"
 GOLD_PATH   = f"{BASE_PATH}/gold"
 
+BRONZE_CATALOG = "prd_lakehouse_bronze"
+SILVER_CATALOG = "prd_lakehouse_silver"
+GOLD_CATALOG = "prd_lakehouse_gold"
+
+OLIST_SCHEMA = "olist"
+
 # COMMAND ----------
 
 # MAGIC %md ## Mapeamento CSV → nome lógico
@@ -35,16 +41,17 @@ GOLD_PATH   = f"{BASE_PATH}/gold"
 # COMMAND ----------
 
 # Mapeamento: nome lógico → arquivo CSV esperado em RAW_PATH
+OLIST_RAW_BASE_PATH = "/default/olist"
 OLIST_SOURCES = {
-    "customers":                  "olist_customers_dataset.csv",
-    "orders":                     "olist_orders_dataset.csv",
-    "order_items":                "olist_order_items_dataset.csv",
-    "order_payments":             "olist_order_payments_dataset.csv",
-    "order_reviews":              "olist_order_reviews_dataset.csv",
-    "products":                   "olist_products_dataset.csv",
-    "sellers":                    "olist_sellers_dataset.csv",
-    "product_category_translation": "product_category_name_translation.csv",
-    "geolocation":                "olist_geolocation_dataset.csv",
+    "customers":                  f"{OLIST_RAW_BASE_PATH}/olist_customers_dataset.csv",
+    "orders":                     f"{OLIST_RAW_BASE_PATH}/olist_orders_dataset.csv",
+    "order_items":                f"{OLIST_RAW_BASE_PATH}/olist_order_items_dataset.csv",
+    "order_payments":             f"{OLIST_RAW_BASE_PATH}/olist_order_payments_dataset.csv",
+    "order_reviews":              f"{OLIST_RAW_BASE_PATH}/olist_order_reviews_dataset.csv",
+    "products":                   f"{OLIST_RAW_BASE_PATH}/olist_products_dataset.csv",
+    "sellers":                    f"{OLIST_RAW_BASE_PATH}/olist_sellers_dataset.csv",
+    "product_category_translation": f"{OLIST_RAW_BASE_PATH}/product_category_name_translation.csv",
+    "geolocation":                f"{OLIST_RAW_BASE_PATH}/olist_geolocation_dataset.csv",
 }
 
 # COMMAND ----------
