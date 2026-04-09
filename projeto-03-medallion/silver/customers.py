@@ -16,10 +16,8 @@
 from pyspark.sql import functions as F
 
 TABLE = "customers"
-bronze_path = f"{BRONZE_PATH}/{TABLE}"
-silver_path = f"{SILVER_PATH}/{TABLE}"
 
-df = spark.read.format("delta").load(bronze_path)
+df = spark.read.table(f"{BRONZE_CATALOG}.{OLIST_SCHEMA}.{TABLE}")
 print(f"Bronze: {df.count():,} linhas")
 
 # COMMAND ----------
@@ -62,7 +60,8 @@ print(f"Silver: {df_silver.count():,} linhas")
     .format("delta")
     .mode("overwrite")
     .option("overwriteSchema", "true")
-    .save(silver_path)
+    .saveAsTable(f"{SILVER_CATALOG}.{OLIST_SCHEMA}.{TABLE}")
 )
 
-print(f"✅ Silver '{TABLE}' salvo em {silver_path}")
+count = spark.read.table(f"{SILVER_CATALOG}.{OLIST_SCHEMA}.{TABLE}").count()
+print(f"✅ Silver '{TABLE}' salvo em {SILVER_CATALOG}.{OLIST_SCHEMA}.{TABLE} — {count:,} linhas")

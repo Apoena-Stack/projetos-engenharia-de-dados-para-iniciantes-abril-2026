@@ -16,12 +16,9 @@
 from pyspark.sql import functions as F
 
 TABLE = "products"
-bronze_path        = f"{BRONZE_PATH}/{TABLE}"
-translation_path   = f"{BRONZE_PATH}/product_category_translation"
-silver_path        = f"{SILVER_PATH}/{TABLE}"
 
-df_products     = spark.read.format("delta").load(bronze_path)
-df_translation  = spark.read.format("delta").load(translation_path)
+df_products    = spark.read.table(f"{BRONZE_CATALOG}.{OLIST_SCHEMA}.{TABLE}")
+df_translation = spark.read.table(f"{BRONZE_CATALOG}.{OLIST_SCHEMA}.product_category_translation")
 
 print(f"Bronze products: {df_products.count():,} linhas")
 
@@ -33,8 +30,11 @@ print(f"Bronze products: {df_products.count():,} linhas")
 
 df_silver = (
     df_products
-    .join(df_translation.select("product_category_name", "product_category_name_english"),
-          on="product_category_name", how="left")
+    .join(
+        df_translation.select("product_category_name", "product_category_name_english"),
+        on="product_category_name",
+        how="left",
+    )
     .select(
         F.col("product_id"),
         F.col("product_category_name"),
@@ -74,7 +74,8 @@ print(f"Silver: {df_silver.count():,} linhas")
     .format("delta")
     .mode("overwrite")
     .option("overwriteSchema", "true")
-    .save(silver_path)
+    .saveAsTable(f"{SILVER_CATALOG}.{OLIST_SCHEMA}.{TABLE}")
 )
 
-print(f"✅ Silver '{TABLE}' salvo em {silver_path}")
+count = spark.read.table(f"{SILVER_CATALOG}.{OLIST_SCHEMA}.{TABLE}").count()
+print(f"✅ Silver '{TABLE}' salvo em {SILVER_CATALOG}.{OLIST_SCHEMA}.{TABLE} — {count:,} linhas")

@@ -26,18 +26,20 @@ from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 from pyspark.sql.types import DecimalType
 
+TABLE = "customer_360"
+
 # COMMAND ----------
 
 # MAGIC %md ## 1. Leitura das tabelas Silver
 
 # COMMAND ----------
 
-customers = spark.read.format("delta").load(f"{SILVER_PATH}/customers")
-orders    = spark.read.format("delta").load(f"{SILVER_PATH}/orders")
-items     = spark.read.format("delta").load(f"{SILVER_PATH}/order_items")
-products  = spark.read.format("delta").load(f"{SILVER_PATH}/products").select("product_id", "category_name_en")
-payments  = spark.read.format("delta").load(f"{SILVER_PATH}/order_payments")
-reviews   = spark.read.format("delta").load(f"{SILVER_PATH}/order_reviews")
+customers = spark.read.table(f"{SILVER_CATALOG}.{OLIST_SCHEMA}.customers")
+orders    = spark.read.table(f"{SILVER_CATALOG}.{OLIST_SCHEMA}.orders")
+items     = spark.read.table(f"{SILVER_CATALOG}.{OLIST_SCHEMA}.order_items")
+products  = spark.read.table(f"{SILVER_CATALOG}.{OLIST_SCHEMA}.products").select("product_id", "category_name_en")
+payments  = spark.read.table(f"{SILVER_CATALOG}.{OLIST_SCHEMA}.order_payments")
+reviews   = spark.read.table(f"{SILVER_CATALOG}.{OLIST_SCHEMA}.order_reviews")
 
 print("Tabelas Silver carregadas ✅")
 
@@ -194,11 +196,8 @@ customer_360 = (
 
 # COMMAND ----------
 
-# Recência: ascendente (menor dias = score mais alto)
 w_r = Window.orderBy(F.col("days_since_last_order").asc())
-# Frequência: descendente (mais pedidos = score mais alto)
 w_f = Window.orderBy(F.col("total_orders").desc())
-# Monetário: descendente (maior gasto = score mais alto)
 w_m = Window.orderBy(F.col("total_paid").desc())
 
 customer_360 = (
@@ -222,10 +221,10 @@ avg_rfm = (
 
 customer_360 = customer_360.withColumn(
     "rfm_segment",
-    F.when(avg_rfm >= 3.5,                                                   F.lit("Champions"))
-     .when((avg_rfm >= 2.5) & (F.col("rfm_recency_score") >= 3),             F.lit("Loyal"))
-     .when((avg_rfm >= 2.5) & (F.col("rfm_recency_score") < 3),              F.lit("At Risk"))
-     .when((avg_rfm >= 1.5) & (F.col("rfm_recency_score") >= 3),             F.lit("Promising"))
+    F.when(avg_rfm >= 3.5,                                                F.lit("Champions"))
+     .when((avg_rfm >= 2.5) & (F.col("rfm_recency_score") >= 3),          F.lit("Loyal"))
+     .when((avg_rfm >= 2.5) & (F.col("rfm_recency_score") < 3),           F.lit("At Risk"))
+     .when((avg_rfm >= 1.5) & (F.col("rfm_recency_score") >= 3),          F.lit("Promising"))
      .otherwise(F.lit("Lost")),
 )
 
@@ -246,14 +245,13 @@ display(customer_360.groupBy("rfm_segment").count().orderBy(F.desc("count")))
 
 # COMMAND ----------
 
-gold_path = f"{GOLD_PATH}/customer_360"
-
 (
     customer_360.write
     .format("delta")
     .mode("overwrite")
     .option("overwriteSchema", "true")
-    .save(gold_path)
+    .saveAsTable(f"{GOLD_CATALOG}.{OLIST_SCHEMA}.{TABLE}")
 )
 
-print(f"✅ Gold 'customer_360' salvo em {gold_path}")
+count = spark.read.table(f"{GOLD_CATALOG}.{OLIST_SCHEMA}.{TABLE}").count()
+print(f"✅ Gold '{TABLE}' salvo em {GOLD_CATALOG}.{OLIST_SCHEMA}.{TABLE} — {count:,} linhas")
