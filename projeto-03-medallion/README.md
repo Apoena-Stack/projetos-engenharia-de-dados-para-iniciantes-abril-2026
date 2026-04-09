@@ -39,24 +39,32 @@ projeto-03-medallion/
 
 ### 1. Upload dos dados
 
-Faça upload dos CSVs do Kaggle para o DBFS:
+Faça upload dos CSVs do Kaggle para a External Location S3:
 
 ```
-dbfs:/olist/raw/olist_customers_dataset.csv
-dbfs:/olist/raw/olist_orders_dataset.csv
-dbfs:/olist/raw/olist_order_items_dataset.csv
-dbfs:/olist/raw/olist_order_payments_dataset.csv
-dbfs:/olist/raw/olist_order_reviews_dataset.csv
-dbfs:/olist/raw/olist_products_dataset.csv
-dbfs:/olist/raw/olist_sellers_dataset.csv
-dbfs:/olist/raw/product_category_name_translation.csv
-dbfs:/olist/raw/olist_geolocation_dataset.csv
+s3://apoena-stack-lakehouse-prd/raw/olist_customers_dataset.csv
+s3://apoena-stack-lakehouse-prd/raw/olist_orders_dataset.csv
+s3://apoena-stack-lakehouse-prd/raw/olist_order_items_dataset.csv
+s3://apoena-stack-lakehouse-prd/raw/olist_order_payments_dataset.csv
+s3://apoena-stack-lakehouse-prd/raw/olist_order_reviews_dataset.csv
+s3://apoena-stack-lakehouse-prd/raw/olist_products_dataset.csv
+s3://apoena-stack-lakehouse-prd/raw/olist_sellers_dataset.csv
+s3://apoena-stack-lakehouse-prd/raw/product_category_name_translation.csv
+s3://apoena-stack-lakehouse-prd/raw/olist_geolocation_dataset.csv
 ```
 
-Via UI: **Data → Add Data → Upload Files** ou via CLI:
+Via AWS CLI:
 ```bash
-databricks fs cp ./data/raw/ dbfs:/olist/raw/ --recursive
+aws s3 cp ./data/raw/ s3://apoena-stack-lakehouse-prd/raw/ --recursive
 ```
+
+Via Databricks CLI:
+```bash
+databricks fs cp ./data/raw/ s3://apoena-stack-lakehouse-prd/raw/ --recursive
+```
+
+> ⚠️ O cluster precisa ter permissão de acesso à External Location `s3://apoena-stack-lakehouse-prd`
+> configurada no Unity Catalog. Verifique com o admin do workspace.
 
 ### 2. Importar via Databricks Repos
 
@@ -66,13 +74,9 @@ databricks fs cp ./data/raw/ dbfs:/olist/raw/ --recursive
 
 ### 3. Ajustar o path base (se necessário)
 
-Em `_config.py`, altere `BASE_PATH` conforme seu ambiente:
+Em `_config.py`, o path já está configurado para a External Location:
 ```python
-# DBFS (padrão)
-BASE_PATH = "dbfs:/olist"
-
-# Unity Catalog Volume
-BASE_PATH = "/Volumes/meu_catalog/meu_schema/meu_volume/olist"
+BASE_PATH = "s3://apoena-stack-lakehouse-prd"
 ```
 
 ### 4. Ordem de execução
@@ -106,9 +110,9 @@ analysis/customer_analysis
 
 | Camada | Storage | Responsabilidade |
 |--------|---------|-----------------|
-| **Bronze** | `dbfs:/olist/bronze/<tabela>/` (Delta) | Espelho fiel do CSV + metadados de ingestão |
-| **Silver** | `dbfs:/olist/silver/<tabela>/` (Delta) | Limpeza, tipagem, deduplicação |
-| **Gold** | `dbfs:/olist/gold/customer_360/` (Delta) | Tabela analítica consolidada por cliente |
+| **Bronze** | `s3://apoena-stack-lakehouse-prd/bronze/<tabela>/` (Delta) | Espelho fiel do CSV + metadados de ingestão |
+| **Silver** | `s3://apoena-stack-lakehouse-prd/silver/<tabela>/` (Delta) | Limpeza, tipagem, deduplicação |
+| **Gold** | `s3://apoena-stack-lakehouse-prd/gold/customer_360/` (Delta) | Tabela analítica consolidada por cliente |
 
 ## Tabela Gold: `customer_360`
 

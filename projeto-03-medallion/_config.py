@@ -9,13 +9,19 @@
 
 # MAGIC %md ## Paths base
 # MAGIC
-# MAGIC Ajuste `BASE_PATH` conforme seu ambiente:
-# MAGIC - **DBFS (padrão):** `dbfs:/olist`
-# MAGIC - **Unity Catalog Volume:** `/Volumes/<catalog>/<schema>/<volume>/olist`
+# MAGIC Storage: External Location S3 configurada no Databricks Unity Catalog.
+# MAGIC
+# MAGIC Ajuste `BASE_PATH` conforme necessário:
+# MAGIC - **S3 (atual):** `s3://apoena-stack-lakehouse-prd`
+# MAGIC - **Unity Catalog Volume:** `/Volumes/<catalog>/<schema>/<volume>`
+# MAGIC - **DBFS (fallback local):** `dbfs:/olist`
+# MAGIC
+# MAGIC > ⚠️ O cluster precisa ter permissão de leitura/escrita na External Location
+# MAGIC > configurada no Unity Catalog (`CREATE EXTERNAL LOCATION` ou via admin).
 
 # COMMAND ----------
 
-BASE_PATH = "dbfs:/olist"
+BASE_PATH = "s3://apoena-stack-lakehouse-prd"
 
 RAW_PATH    = f"{BASE_PATH}/raw"
 BRONZE_PATH = f"{BASE_PATH}/bronze"
