@@ -1,0 +1,9 @@
+data/raw/
+data/bronze/
+data/silver/
+data/gold/
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.env
